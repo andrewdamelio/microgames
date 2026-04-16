@@ -1,6 +1,6 @@
 # MICROBLOCKIES
 
-A WarioWare-inspired web game starring [monblockies](https://stompgg.github.io/monblockies/). 106 super-fast microgames, 2 lives, speed ramps every 5 wins — see how far you get before you blow it.
+A WarioWare-inspired web game starring [monblockies](https://stompgg.github.io/monblockies/). 100 super-fast microgames, 3 lives, speed ramps every 5 wins — see how far you get before you blow it.
 
 ## Run it
 
@@ -14,9 +14,10 @@ Open `http://localhost:8777/`.
 
 ## Play
 
-- You get **2 lives**. Each microgame gives you ~2–7 seconds to figure out what the prompt means and pull it off.
+- You get **3 lives**. Each microgame gives you ~2–7 seconds to figure out what the prompt means and pull it off.
 - Every 5 wins the game speeds up. Timer shrinks. Difficulty stays.
 - Best score is stored in `localStorage`.
+- **DEBUG** button on the title screen opens a grid of every game — click one to test it in isolation. Desktop-only games are dimmed.
 
 ## Mobile mode
 
@@ -28,18 +29,18 @@ The filter is automatic: the engine probes each registered game's `setup()` with
 
 Open in Safari → Share → **Add to Home Screen**. The app runs full-screen using the bundled `apple-touch-icon.png` and `manifest.webmanifest`.
 
-## The 106 games
+## The 100 games
 
 | File | # | Genre |
 |---|---|---|
 | `keyboard.js` | 12 | single key, mash, hold, sequence, type a word |
 | `click.js` | 14 | click, multi-click, don't tap, pop, odd-one-out, drag |
 | `click2.js` | 10 | whack-a-mole, zap, block, hot/cold, flash, trace, slice, seek, sort, maze |
-| `timing.js` | 6 | stop-on-green, react, wait, bullseye, beat |
+| `timing.js` | 5 | stop-on-green, react, wait, not-yet, beat |
 | `movement.js` | 8 | dodge, chase, catch, flap, jump, balance, flee, aim |
 | `logic.js` | 6 | math, bigger/smaller, repeat, even/odd, true/false |
-| `physics.js` | 10 | launch, bounce, stack, slingshot, drop, swing, roll, dice, domino, push |
-| `puzzle.js` | 10 | unscramble, RPS, hi/lo, safe, pin, stroop, alpha, mirror, odd-char, pick-a-hand |
+| `physics.js` | 6 | bounce, stack, slingshot, drop, domino, push |
+| `puzzle.js` | 9 | unscramble, RPS, hi/lo, safe, pin, stroop, alpha, mirror, odd-char |
 | `rhythm.js` | 5 | DDR, tempo, notes, clap, echo |
 | `tricks.js` | 8 | simon-says, opposite, liar, fake-go, mimic, obey, decoy, trap |
 | `silly.js` | 10 | honk, floss, wiggle, blink, sneeze, sleep, slurp, kiss, burp, wave |

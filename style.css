@@ -240,6 +240,66 @@ body {
 .overlay button:hover { transform:translateY(-2px); }
 .overlay button:active { transform:translateY(4px); box-shadow:0 0 0 4px var(--border), 0 0 0 var(--border); }
 
+.overlay button.small-btn {
+  font-size:11px;
+  padding:10px 20px;
+  background:var(--accent2);
+  color:#001020;
+  box-shadow:
+    0 0 0 3px var(--border),
+    0 4px 0 var(--border),
+    0 0 20px rgba(0,255,224,.5);
+}
+
+.overlay h1.small-h1 {
+  font-size:28px;
+  animation:none;
+  letter-spacing:3px;
+}
+
+#debug-overlay {
+  justify-content:flex-start;
+  padding-top:28px;
+  gap:12px;
+}
+#debug-grid {
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:6px;
+  width:100%;
+  max-width:440px;
+  max-height:62vh;
+  overflow-y:auto;
+  padding:4px;
+}
+.debug-game {
+  font-family:inherit;
+  font-size:8px;
+  padding:8px 4px;
+  background:#2a0a3f;
+  color:var(--accent);
+  border:2px solid var(--border);
+  cursor:pointer;
+  letter-spacing:0.5px;
+  text-align:center;
+  min-height:38px;
+  word-break:break-word;
+  line-height:1.2;
+  transition:background .1s;
+}
+.debug-game:hover {
+  background:var(--border);
+  color:#fff;
+}
+.debug-game.desktop-only {
+  border-color:var(--dim);
+  color:var(--dim);
+}
+.debug-game.desktop-only:hover {
+  background:var(--dim);
+  color:#000;
+}
+
 .controls {
   display:flex;
   gap:8px;

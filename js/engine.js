@@ -4,14 +4,18 @@
   const recent = [];
   const RECENT_COUNT = 8;
 
+  const LIVES_MAX = 3;
   const state = {
     running: false,
     phase: 'idle',    // 'idle' | 'prompt' | 'play' | 'result' | 'gameover'
-    lives: 2,
+    lives: LIVES_MAX,
     score: 0,
     level: 1,
     speedMul: 1,
     mobileMode: false,
+    debugMode: false,
+    forceGame: null,
+    debugOnEnd: null,
     currentGame: null,
     gameCtx: null,
     listeners: [],
@@ -105,6 +109,11 @@
   }
 
   function pickNextGame(){
+    if (state.forceGame){
+      const g = state.forceGame;
+      state.forceGame = null;
+      return g;
+    }
     const available = state.mobileMode ? games.filter(g => g._mobileOk) : games;
     if (!available.length) return games[0];
     const pool = available.filter(g => !recent.includes(g));
@@ -234,9 +243,24 @@
     state.gameEndTime = state.gamePromptEndTime + dur;
   }
 
+  function renderFinalFrame(){
+    if (state.currentGame && state.currentGame.tick && state.gameCtx){
+      try {
+        const elapsed = Math.max(0, performance.now() - state.gamePromptEndTime);
+        state.currentGame.tick(state.gameCtx, 0, elapsed);
+      } catch(e){ console.error('final tick err', e); }
+    }
+  }
+
   function onWin(){
     if (state.phase !== 'play' && state.phase !== 'prompt') return;
+    renderFinalFrame();
     state.phase = 'result';
+    if (state.debugMode){
+      showResult('NICE!', 'win'); SFX.win();
+      scheduleTimeout(650, advance);
+      return;
+    }
     state.score++;
     updateHud();
     showResult('NICE!', 'win');
@@ -259,10 +283,16 @@
 
   function onLose(){
     if (state.phase !== 'play' && state.phase !== 'prompt') return;
+    renderFinalFrame();
     state.phase = 'result';
+    shake();
+    if (state.debugMode){
+      showResult('OOPS!', 'lose'); SFX.lose();
+      scheduleTimeout(900, advance);
+      return;
+    }
     state.lives--;
     updateHud();
-    shake();
     showResult('OOPS!', 'lose');
     SFX.lose();
 
@@ -284,6 +314,14 @@
     hidePrompt();
     hideResult();
     if (!state.running) return;
+    if (state.debugMode){
+      state.debugMode = false;
+      state.running = false;
+      const cb = state.debugOnEnd; state.debugOnEnd = null;
+      ctx.clearRect(0,0,W,H);
+      if (cb) cb();
+      return;
+    }
     startNext();
   }
 
@@ -315,8 +353,7 @@
     $score.textContent = state.score;
     $level.textContent = state.level;
     $lives.innerHTML = '';
-    const total = 2;
-    for (let i=0;i<total;i++){
+    for (let i=0;i<LIVES_MAX;i++){
       const s = document.createElement('span');
       s.className = 'heart' + (i >= state.lives ? ' gone' : '');
       s.textContent = '♥';
@@ -367,10 +404,12 @@
   }
 
   function start(){
-    state.lives = 2;
+    state.lives = LIVES_MAX;
     state.score = 0;
     state.level = 1;
     state.speedMul = 1;
+    state.debugMode = false;
+    state.forceGame = null;
     recent.length = 0;
     clearListeners();
     hidePrompt(); hideResult();
@@ -380,11 +419,31 @@
     startNext();
   }
 
+  function playDebug(gameName, onEnd){
+    const g = games.find(x => x.name === gameName);
+    if (!g) { if (onEnd) onEnd(); return; }
+    state.lives = LIVES_MAX;
+    state.score = 0;
+    state.level = 1;
+    state.speedMul = 1;
+    state.debugMode = true;
+    state.forceGame = g;
+    state.debugOnEnd = onEnd || null;
+    recent.length = 0;
+    clearListeners();
+    hidePrompt(); hideResult();
+    updateHud();
+    state.running = true;
+    startNext();
+  }
+
+  function listGames(){ return games.slice(); }
+
   function totalGames(){ return games.length; }
 
   // Expose
   window.MicroEngine = {
-    register, start, totalGames, mobileCount, setMobile, state,
+    register, start, playDebug, listGames, totalGames, mobileCount, setMobile, state,
     _canvasPos: canvasPos,
   };
 

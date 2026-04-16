@@ -140,50 +140,7 @@
     }
   });
 
-  // 5. BULL'S EYE
-  reg({
-    name:'BULLSEYE', prompt:'HIT CENTER', duration:3600,
-    setup(g){
-      g.state.angle = 0;
-      g.state.speed = 0.006 + Math.random()*0.002;
-      g.state.fired = false;
-      const fire = ()=>{
-        if (g.state.fired) return;
-        g.state.fired = true;
-        const ang = ((g.state.angle % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
-        // Target is 0 (right) or near it. Win if angle close to 0 or 2PI (within 0.25 rad)
-        const delta = Math.min(ang, Math.abs(Math.PI*2 - ang));
-        if (delta < 0.18) g.win();
-        else g.lose();
-      };
-      g.onKey(' ', fire);
-      g.onClick(fire);
-    },
-    tick(g, dt){
-      const { ctx, w, h } = g;
-      ctx.fillStyle = '#0a0025'; ctx.fillRect(0,0,w,h);
-      drawBigText(ctx, 'HIT CENTER!', w/2, 50, 18, '#00ffe0');
-      if (!g.state.fired) g.state.angle += g.state.speed * dt;
-      const cx = w/2, cy = h/2 + 20;
-      // target circle
-      const r = 140;
-      // rings
-      const rings = ['#ff3344','#ffffff','#ff3344','#ffffff','#ffd400'];
-      for (let i=0;i<rings.length;i++){
-        ctx.fillStyle = rings[i];
-        ctx.beginPath(); ctx.arc(cx, cy, r*(1 - i/rings.length), 0, Math.PI*2); ctx.fill();
-      }
-      // arrow
-      const tipX = cx + Math.cos(g.state.angle)*r*1.1;
-      const tipY = cy + Math.sin(g.state.angle)*r*1.1;
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.stroke();
-      ctx.fillStyle = '#000';
-      ctx.beginPath(); ctx.arc(tipX, tipY, 8, 0, Math.PI*2); ctx.fill();
-    }
-  });
-
-  // 6. BEAT - press on the beat
+  // BEAT - press on the beat
   reg({
     name:'BEAT', prompt:'PRESS ON BEAT', duration:4200,
     setup(g){

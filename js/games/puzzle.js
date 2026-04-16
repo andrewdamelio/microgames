@@ -461,41 +461,4 @@
     }
   });
 
-  // 10. WHICH HAND
-  reg({
-    name:'WHICH HAND', prompt:'PICK A HAND', duration:3500,
-    setup(g){
-      g.state.correct = Math.random() < 0.5 ? 'LEFT' : 'RIGHT';
-      g.state.revealed = false;
-      g.state.pickedCorrect = null;
-      g.onClick((p)=>{
-        const leftHit = Math.abs(p.x - g.w*0.3) < 70 && Math.abs(p.y - g.h*0.55) < 70;
-        const rightHit = Math.abs(p.x - g.w*0.7) < 70 && Math.abs(p.y - g.h*0.55) < 70;
-        if (leftHit || rightHit){
-          const picked = leftHit ? 'LEFT' : 'RIGHT';
-          g.state.revealed = true;
-          g.state.pickedCorrect = picked === g.state.correct;
-          setTimeout(()=>{ if (g.state.pickedCorrect) g.win(); else g.lose(); }, 500);
-        }
-      });
-    },
-    tick(g){
-      const { ctx, w, h } = g;
-      ctx.fillStyle = '#1a050a'; ctx.fillRect(0,0,w,h);
-      drawBigText(ctx, 'WHICH HAND?', w/2, 50, 24, '#ffd400');
-      // Face emoji top
-      C.drawEmoji(ctx, '🤔', w/2, 150, 90);
-      // Left hand
-      const showLeft = g.state.revealed && g.state.correct === 'LEFT';
-      const showRight = g.state.revealed && g.state.correct === 'RIGHT';
-      ctx.fillStyle = '#5b3010'; ctx.strokeStyle='#000'; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.arc(w*0.3, h*0.55, 70, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(w*0.7, h*0.55, 70, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      if (showLeft) C.drawEmoji(ctx, '💎', w*0.3, h*0.55, 60);
-      if (showRight) C.drawEmoji(ctx, '💎', w*0.7, h*0.55, 60);
-      drawBigText(ctx, 'LEFT', w*0.3, h*0.8, 20, '#00ffe0');
-      drawBigText(ctx, 'RIGHT', w*0.7, h*0.8, 20, '#00ffe0');
-    }
-  });
-
 })();

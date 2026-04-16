@@ -54,8 +54,9 @@
 
   <div id="menu" class="overlay">
     <h1>MICRO<br>BLOCKIES</h1>
-    <p class="tag" id="menu-tag">100+ MICROGAMES &middot; 2 LIVES &middot; HOW FAR CAN YOU GO?</p>
+    <p class="tag" id="menu-tag">100+ MICROGAMES &middot; 3 LIVES &middot; HOW FAR CAN YOU GO?</p>
     <button id="start-btn">START!</button>
+    <button id="debug-btn" class="small-btn hidden">DEBUG</button>
     <div class="controls" id="controls-row">
       <span>CLICK</span>
       <span>TYPE</span>
@@ -66,6 +67,13 @@
       <label><input type="checkbox" id="sound-toggle" checked> SOUND</label>
       <label><input type="checkbox" id="mobile-toggle"> MOBILE ONLY</label>
     </div>
+  </div>
+
+  <div id="debug-overlay" class="overlay hidden">
+    <h1 class="small-h1">DEBUG</h1>
+    <p class="tag">PICK A GAME TO TEST</p>
+    <div id="debug-grid"></div>
+    <button id="debug-back" class="small-btn">BACK</button>
   </div>
 
   <div id="gameover" class="overlay hidden">
@@ -82,22 +90,11 @@
   </div>
 </div>
 
-<script src="js/monblockies.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/characters.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/games/keyboard.js"></script>
-<script src="js/games/click.js"></script>
-<script src="js/games/timing.js"></script>
-<script src="js/games/movement.js"></script>
-<script src="js/games/logic.js"></script>
-<script src="js/games/misc.js"></script>
-<script src="js/games/physics.js"></script>
-<script src="js/games/puzzle.js"></script>
-<script src="js/games/rhythm.js"></script>
-<script src="js/games/click2.js"></script>
-<script src="js/games/tricks.js"></script>
-<script src="js/games/silly.js"></script>
-<script src="js/main.js"></script>
+<script>window.__V = Date.now();</script>
+<script>document.write(['js/monblockies.js','js/audio.js','js/characters.js','js/engine.js',
+'js/games/keyboard.js','js/games/click.js','js/games/timing.js','js/games/movement.js',
+'js/games/logic.js','js/games/misc.js','js/games/physics.js','js/games/puzzle.js',
+'js/games/rhythm.js','js/games/click2.js','js/games/tricks.js','js/games/silly.js',
+'js/main.js'].map(s=>`<script src="${s}?v=${window.__V}"><\/script>`).join(''));</script>
 </body>
 </html>

@@ -13,114 +13,50 @@
     ctx.restore();
   }
 
-  // 1. CATAPULT - hold to charge, release to launch (aim fixed)
+  // BOUNCE - keep ball in the air with the paddle
   reg({
-    name:'LAUNCH!', prompt:'HIT TARGET', duration:4500,
+    name:'BOUNCE!', prompt:'KEEP IT UP!', duration:5000,
     setup(g){
-      g.state.power = 0;
-      g.state.charging = false;
-      g.state.fired = false;
-      g.state.ch = C.randomBlockie(48);
-      g.state.px = 80;
-      g.state.py = g.h - 100;
-      g.state.vx = 0;
-      g.state.vy = 0;
-      g.state.target = { x: g.w - 100, y: g.h - 120, r: 55 };
-      const beginCharge = ()=>{ if (!g.state.fired) g.state.charging = true; };
-      const endCharge = ()=>{
-        if (g.state.fired || !g.state.charging) return;
-        g.state.fired = true;
-        g.state.charging = false;
-        const p = g.state.power;
-        g.state.vx = 6 + p*0.22;
-        g.state.vy = -(7 + p*0.14);
-      };
-      g.on(window, 'keydown', (e)=>{ if (e.key === ' ' && !e.repeat) beginCharge(); });
-      g.on(window, 'keyup',   (e)=>{ if (e.key === ' ') endCharge(); });
-      g.on(g.canvas, 'pointerdown', (e)=>{ e.preventDefault(); beginCharge(); });
-      g.on(g.canvas, 'pointerup',   ()=> endCharge());
-    },
-    onTimeout(g){ if (!g.state.fired) g.lose(); else g.lose(); },
-    tick(g, dt){
-      const { ctx, w, h } = g;
-      ctx.fillStyle = '#0e2017'; ctx.fillRect(0,0,w,h);
-      drawBigText(ctx, 'HOLD SPACE', w/2, 40, 18, '#ffd400');
-      // ground
-      ctx.fillStyle = '#2d4d2d'; ctx.fillRect(0, h-60, w, 60);
-
-      if (g.state.charging){
-        g.state.power = Math.min(100, g.state.power + dt*0.15);
-      }
-      if (g.state.fired){
-        g.state.vy += 0.38 * (dt/16);
-        g.state.px += g.state.vx * (dt/16);
-        g.state.py += g.state.vy * (dt/16);
-        if (g.state.py > h-60){
-          const hit = Math.hypot(g.state.px - g.state.target.x, g.state.py - g.state.target.y) < g.state.target.r + 20;
-          if (hit) g.win(); else g.lose();
-        }
-      }
-
-      // target
-      ctx.fillStyle='#ff3344'; ctx.strokeStyle='#fff'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.arc(g.state.target.x, g.state.target.y, g.state.target.r, 0, Math.PI*2);
-      ctx.fill(); ctx.stroke();
-      drawBigText(ctx, 'HIT', g.state.target.x, g.state.target.y, 18, '#fff');
-
-      // character
-      ctx.drawImage(g.state.ch.baked, g.state.px-24, g.state.py-24, 48, 48);
-
-      // power bar
-      ctx.fillStyle = '#000'; ctx.fillRect(60, h-40, w-120, 14);
-      ctx.fillStyle = g.state.power > 70 ? '#ff3344' : (g.state.power > 40 ? '#ffd400' : '#2eff9a');
-      ctx.fillRect(60, h-40, (w-120) * g.state.power/100, 14);
-    }
-  });
-
-  // 2. BOUNCE - click paddle to bounce ball into hoop
-  reg({
-    name:'BOUNCE!', prompt:'BOUNCE IN!', duration:4500,
-    setup(g){
-      g.state.ball = { x: 100, y: 100, vx: 2.2, vy: 3 };
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      g.state.ball = { x: g.w/2, y: 120, vx: dir * (2 + Math.random()*2), vy: 2 };
       g.state.paddleX = g.w/2;
-      g.state.hoop = { x: g.w - 80, y: 120, r: 40 };
+      g.state.bounces = 0;
       g.state.ended = false;
       g.on(g.canvas, 'pointermove', (e)=>{
         const p = window.MicroEngine._canvasPos(e);
         g.state.paddleX = Math.max(60, Math.min(g.w-60, p.x));
       });
     },
+    onTimeout(g){ if (!g.state.ended) g.win(); },
     tick(g, dt){
       const { ctx, w, h } = g;
       ctx.fillStyle = '#090218'; ctx.fillRect(0,0,w,h);
-      drawBigText(ctx, 'MOVE PADDLE', w/2, 40, 16, '#00ffe0');
+      drawBigText(ctx, 'KEEP IT UP!', w/2, 40, 18, '#00ffe0');
       const b = g.state.ball;
-      b.vy += 0.22*(dt/16);
-      b.x += b.vx*(dt/16); b.y += b.vy*(dt/16);
-      if (b.x < 12){ b.x=12; b.vx *= -1; }
-      if (b.x > w-12){ b.x = w-12; b.vx *= -1; }
-      if (b.y < 12) { b.y = 12; b.vy *= -1; }
-      // paddle
       const py = h - 80;
+      if (!g.state.ended){
+        b.vy += 0.22*(dt/16);
+        b.x += b.vx*(dt/16); b.y += b.vy*(dt/16);
+        if (b.x < 12){ b.x=12; b.vx *= -1; }
+        if (b.x > w-12){ b.x = w-12; b.vx *= -1; }
+        if (b.y < 12) { b.y = 12; b.vy *= -1; }
+        // paddle collision
+        if (b.y+12 > py && b.y+12 < py+14 && Math.abs(b.x - g.state.paddleX) < 60 && b.vy > 0){
+          b.vy = -(7 + Math.random()*2);
+          b.vx += (b.x - g.state.paddleX) * 0.08;
+          b.vx = Math.max(-8, Math.min(8, b.vx));
+          g.state.bounces++;
+          SFX.bump();
+        }
+        if (b.y > h){ g.state.ended = true; g.lose(); }
+      }
+      // paddle
       ctx.fillStyle = '#ffd400'; ctx.fillRect(g.state.paddleX - 60, py, 120, 14);
-      // paddle collision
-      if (b.y+12 > py && b.y+12 < py+14 && Math.abs(b.x - g.state.paddleX) < 60 && b.vy > 0){
-        b.vy = -(8 + Math.random()*2);
-        b.vx += (b.x - g.state.paddleX) * 0.08;
-        SFX.bump();
-      }
-      // hoop
-      const hp = g.state.hoop;
-      ctx.strokeStyle = '#ff3344'; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.arc(hp.x, hp.y, hp.r, 0.2, Math.PI - 0.2); ctx.stroke();
-      // win when ball enters hoop from above
-      if (Math.hypot(b.x-hp.x, b.y-hp.y) < hp.r && b.vy > 0 && b.y > hp.y - 10){
-        if (!g.state.ended){ g.state.ended = true; g.win(); }
-      }
-      if (b.y > h){ if (!g.state.ended){ g.state.ended = true; g.lose(); } }
-      // draw ball
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(g.state.paddleX - 60, py, 120, 14);
+      // ball
       ctx.fillStyle = '#ff4081'; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(b.x, b.y, 12, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      drawBigText(ctx, `${g.state.bounces}`, w/2, h-30, 20, '#2eff9a');
     }
   });
 
@@ -299,179 +235,7 @@
     }
   });
 
-  // 6. SWING pendulum release
-  reg({
-    name:'SWING!', prompt:'RELEASE AT TOP', duration:5000,
-    setup(g){
-      g.state.anchor = { x: g.w/2, y: 80 };
-      g.state.len = 200;
-      g.state.angle = Math.PI*0.4;
-      g.state.vel = 0;
-      g.state.free = false;
-      g.state.pos = { x: 0, y: 0 };
-      g.state.released = false;
-      g.state.target = { x: g.w - 70, y: g.h - 90, r: 40 };
-      const rel = ()=>{
-        if (g.state.released) return;
-        g.state.released = true;
-        g.state.free = true;
-        const a = g.state.angle;
-        const vTangential = g.state.vel * g.state.len;
-        g.state.pos.x = g.state.anchor.x + Math.sin(a)*g.state.len;
-        g.state.pos.y = g.state.anchor.y + Math.cos(a)*g.state.len;
-        g.state.velo = {
-          x: Math.cos(a) * vTangential * 0.8,
-          y: -Math.sin(a) * vTangential * 0.8
-        };
-      };
-      g.onKey(' ', rel); g.onClick(rel);
-    },
-    tick(g, dt){
-      const { ctx, w, h } = g;
-      ctx.fillStyle = '#180a2a'; ctx.fillRect(0,0,w,h);
-      drawBigText(ctx, 'RELEASE ON TARGET!', w/2, 40, 14, '#ffd400');
-      // target
-      const t = g.state.target;
-      ctx.fillStyle = '#2eff9a'; ctx.strokeStyle='#fff'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      // pendulum physics
-      if (!g.state.free){
-        g.state.vel += (-Math.sin(g.state.angle) * 0.004) * dt;
-        g.state.vel *= 0.999;
-        g.state.angle += g.state.vel * dt;
-        const x = g.state.anchor.x + Math.sin(g.state.angle) * g.state.len;
-        const y = g.state.anchor.y + Math.cos(g.state.angle) * g.state.len;
-        g.state.pos.x = x; g.state.pos.y = y;
-        // string
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(g.state.anchor.x, g.state.anchor.y); ctx.lineTo(x, y); ctx.stroke();
-      } else {
-        g.state.velo.y += 0.35*(dt/16);
-        g.state.pos.x += g.state.velo.x*(dt/16);
-        g.state.pos.y += g.state.velo.y*(dt/16);
-        if (Math.hypot(g.state.pos.x - t.x, g.state.pos.y - t.y) < t.r + 14){ g.win(); }
-        if (g.state.pos.y > h+30 || g.state.pos.x > w+30) g.lose();
-      }
-      // ball
-      ctx.fillStyle = '#ffd400'; ctx.strokeStyle='#000'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(g.state.pos.x, g.state.pos.y, 16, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    }
-  });
-
-  // 7. ROLL tilt
-  reg({
-    name:'ROLL!', prompt:'ROLL TO GOAL', duration:4500,
-    setup(g){
-      g.state.ballX = 60;
-      g.state.ballY = g.h/2;
-      g.state.vx = 0;
-      g.state.tilt = 0;
-      const keys = {};
-      g.state._keys = keys;
-      g.on(window, 'keydown', (e)=> keys[(e.key||'').toLowerCase()] = true);
-      g.on(window, 'keyup', (e)=> keys[(e.key||'').toLowerCase()] = false);
-      g.state.goal = { x: g.w - 60, y: g.h/2, r: 40 };
-      g.state.holes = [
-        { x: g.w*0.35, y: g.h/2 + 20, r: 24 },
-        { x: g.w*0.60, y: g.h/2 - 30, r: 24 },
-      ];
-      g.state.ended = false;
-    },
-    tick(g, dt){
-      const { ctx, w, h } = g;
-      ctx.fillStyle = '#000820'; ctx.fillRect(0,0,w,h);
-      drawBigText(ctx, 'TILT WITH ← →', w/2, 40, 14, '#00ffe0');
-      const k = g.state._keys;
-      if (k['arrowleft']||k['a']) g.state.tilt = Math.max(-0.3, g.state.tilt - 0.004*dt);
-      else if (k['arrowright']||k['d']) g.state.tilt = Math.min(0.3, g.state.tilt + 0.004*dt);
-      else g.state.tilt *= 0.95;
-
-      g.state.vx += g.state.tilt * 0.35 * (dt/16);
-      g.state.vx *= 0.98;
-      g.state.ballX += g.state.vx * (dt/16);
-      g.state.ballY = g.h/2 + Math.sin(g.state.tilt) * 20;
-
-      // table
-      ctx.save(); ctx.translate(w/2, g.h/2); ctx.rotate(g.state.tilt*0.3);
-      ctx.fillStyle = '#220450'; ctx.fillRect(-w/2+30, -40, w-60, 80);
-      ctx.restore();
-      // holes
-      for (const hole of g.state.holes){
-        ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r, 0, Math.PI*2); ctx.fill();
-      }
-      // goal
-      ctx.fillStyle = 'rgba(46,255,154,.35)'; ctx.strokeStyle = '#2eff9a'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.arc(g.state.goal.x, g.state.goal.y, g.state.goal.r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      // ball
-      ctx.fillStyle = '#ffd400'; ctx.strokeStyle='#000'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(g.state.ballX, g.state.ballY, 16, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-
-      if (g.state.ended) return;
-      // check holes
-      for (const hole of g.state.holes){
-        if (Math.hypot(g.state.ballX - hole.x, g.state.ballY - hole.y) < hole.r){ g.state.ended=true; g.lose(); return; }
-      }
-      if (Math.hypot(g.state.ballX - g.state.goal.x, g.state.ballY - g.state.goal.y) < g.state.goal.r){ g.state.ended=true; g.win(); return; }
-      if (g.state.ballX < 0 || g.state.ballX > w){ g.state.ended=true; g.lose(); }
-    }
-  });
-
-  // 8. DICE shake to roll
-  reg({
-    name:'ROLL 6', prompt:'GET A 6!', duration:3800,
-    setup(g){
-      g.state.face = 1;
-      g.state.spin = 0;
-      g.state.shakes = 0;
-      g.state.lastX = null;
-      g.state.stopped = false;
-      g.state.target = 6;
-      g.onMove((p)=>{
-        if (g.state.stopped) return;
-        if (g.state.lastX !== null){
-          const d = Math.abs(p.x - g.state.lastX);
-          g.state.shakes += d;
-          if (g.state.shakes > 300) g.state.spin += d * 0.02;
-        }
-        g.state.lastX = p.x;
-      });
-      g.onKey(' ', ()=>{ if (g.state.shakes > 400) g.state.stopped = true; });
-      g.onClick(()=>{ if (g.state.shakes > 400) g.state.stopped = true; });
-    },
-    tick(g, dt){
-      const { ctx, w, h } = g;
-      ctx.fillStyle = '#1b1b0a'; ctx.fillRect(0,0,w,h);
-      drawBigText(ctx, 'SHAKE THEN TAP', w/2, 40, 14, '#ffd400');
-      if (!g.state.stopped){
-        g.state.face = 1 + Math.floor(Math.random()*6);
-        if (g.state.shakes < 400) drawBigText(ctx, 'SHAKE MORE', w/2, h-60, 14, '#ff3344');
-        else drawBigText(ctx, 'TAP TO STOP!', w/2, h-60, 18, '#2eff9a');
-      } else {
-        if (g.state.face === g.state.target) g.win(); else g.lose();
-      }
-      // draw die
-      const dx = w/2 - 75, dy = h/2 - 75;
-      ctx.save();
-      ctx.translate(w/2, h/2); ctx.rotate(g.state.spin); ctx.translate(-w/2, -h/2);
-      ctx.fillStyle = '#fff'; ctx.fillRect(dx, dy, 150, 150);
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.strokeRect(dx, dy, 150, 150);
-      ctx.fillStyle = '#000';
-      const pips = {
-        1: [[75,75]],
-        2: [[35,35],[115,115]],
-        3: [[35,35],[75,75],[115,115]],
-        4: [[35,35],[115,35],[35,115],[115,115]],
-        5: [[35,35],[115,35],[75,75],[35,115],[115,115]],
-        6: [[35,35],[115,35],[35,75],[115,75],[35,115],[115,115]]
-      };
-      for (const [px, py] of pips[g.state.face]){
-        ctx.beginPath(); ctx.arc(dx+px, dy+py, 10, 0, Math.PI*2); ctx.fill();
-      }
-      ctx.restore();
-    }
-  });
-
-  // 9. DOMINO - tap first to chain
+  // DOMINO - tap first to chain
   reg({
     name:'DOMINO', prompt:'TIP FIRST!', duration:4500,
     setup(g){

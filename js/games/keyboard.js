@@ -23,14 +23,43 @@
     ctx.restore();
   }
 
-  // 1. PRESS ANY KEY
+  // 1. PRESS - hit the moving blockie
   reg({
-    name:'PRESS!', prompt:'PRESS!', duration:2500,
+    name:'PRESS!', prompt:'HIT IT!', duration:3000,
     setup(g){
-      const ch = drawCharCenter(g);
-      drawBigText(g.ctx, '?', g.w/2, g.h - 80, 64, '#ffd400');
-      g.onAnyKey(()=> g.win());
-      g.onClick(()=> g.win());
+      g.state.ch = C.randomBlockie(80);
+      g.state.x = 60 + Math.random()*(g.w-120);
+      g.state.y = g.h/2;
+      g.state.vx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random()*2.5);
+      g.state.vy = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random()*2);
+      g.state.hit = false;
+      const tryHit = (p)=>{
+        if (g.state.hit) return;
+        if (Math.abs(p.x - g.state.x) < 44 && Math.abs(p.y - g.state.y) < 44){
+          g.state.hit = true;
+          g.win();
+        } else {
+          g.lose();
+        }
+      };
+      g.onClick(tryHit);
+      g.onKey(' ', ()=>{
+        tryHit({ x: g.state.x, y: g.state.y });
+      });
+    },
+    tick(g, dt){
+      const { ctx, w, h } = g;
+      ctx.fillStyle = '#1b0340'; ctx.fillRect(0,0,w,h);
+      drawBigText(ctx, 'HIT IT!', w/2, 50, 22, '#ffd400');
+      if (!g.state.hit){
+        g.state.x += g.state.vx * (dt/16);
+        g.state.y += g.state.vy * (dt/16);
+        if (g.state.x < 50){ g.state.x = 50; g.state.vx *= -1; }
+        if (g.state.x > w-50){ g.state.x = w-50; g.state.vx *= -1; }
+        if (g.state.y < 110){ g.state.y = 110; g.state.vy *= -1; }
+        if (g.state.y > h-80){ g.state.y = h-80; g.state.vy *= -1; }
+      }
+      ctx.drawImage(g.state.ch.baked, g.state.x - 40, g.state.y - 40, 80, 80);
     }
   });
 

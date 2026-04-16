@@ -154,33 +154,45 @@
     }
   });
 
-  // 4. HOT / COLD
+  // 4. HOT / COLD - tap to probe, win by tapping on the hidden spot
   reg({
-    name:'HOT/COLD', prompt:'FIND IT!', duration:5500,
+    name:'HOT/COLD', prompt:'FIND IT!', duration:6000,
     setup(g){
-      g.state.hidden = { x: 60 + Math.random()*(g.w-120), y: 130 + Math.random()*(g.h-260) };
-      g.state.mx = g.w/2; g.state.my = g.h/2;
-      g.onMove(p => { g.state.mx = p.x; g.state.my = p.y; });
+      g.state.hidden = { x: 80 + Math.random()*(g.w-160), y: 150 + Math.random()*(g.h-300) };
+      g.state.probes = [];
       g.onClick(p => {
         const d = Math.hypot(p.x - g.state.hidden.x, p.y - g.state.hidden.y);
-        if (d < 50) g.win(); else g.lose();
+        if (d < 50){ g.win(); return; }
+        const maxD = Math.hypot(g.w, g.h);
+        const heat = 1 - Math.min(1, d / (maxD*0.55));
+        g.state.probes.push({ x: p.x, y: p.y, heat, t: performance.now() });
+        SFX.click();
       });
     },
     tick(g){
       const { ctx, w, h } = g;
-      const d = Math.hypot(g.state.mx - g.state.hidden.x, g.state.my - g.state.hidden.y);
-      // distance heat: close = red, far = blue
-      const maxD = Math.hypot(w, h);
-      const heat = 1 - Math.min(1, d / (maxD*0.55));
+      const last = g.state.probes.length ? g.state.probes[g.state.probes.length-1] : null;
+      const heat = last ? last.heat : 0;
       const r = Math.floor(20 + heat*180);
       const b = Math.floor(60 - heat*60);
       ctx.fillStyle = `rgb(${r}, 20, ${b})`;
       ctx.fillRect(0,0,w,h);
-      drawBigText(ctx, 'CLICK WHEN HOT!', w/2, 50, 16, '#fff');
-      drawBigText(ctx, heat > 0.8 ? 'BURNING!!' : heat > 0.55 ? 'HOT!' : heat > 0.3 ? 'warm' : heat > 0.15 ? 'cool' : 'COLD', w/2, h/2, 30, '#fff');
-      // cursor hint
-      ctx.strokeStyle='#fff'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(g.state.mx, g.state.my, 18, 0, Math.PI*2); ctx.stroke();
+      drawBigText(ctx, 'TAP TO FIND IT!', w/2, 50, 16, '#fff');
+      const label = !last ? 'TAP!' :
+        heat > 0.8 ? 'BURNING!!' : heat > 0.55 ? 'HOT!' :
+        heat > 0.3 ? 'warm' : heat > 0.15 ? 'cool' : 'COLD';
+      drawBigText(ctx, label, w/2, h/2, 30, '#fff');
+      const now = performance.now();
+      for (const pr of g.state.probes){
+        const age = (now - pr.t)/1500;
+        if (age > 1) continue;
+        const alpha = 1 - age;
+        const col = pr.heat > 0.55 ? '255,80,80' : pr.heat > 0.3 ? '255,200,80' : '100,180,255';
+        ctx.fillStyle = `rgba(${col},${alpha*0.6})`;
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, 20, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = `rgba(255,255,255,${alpha})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, 20, 0, Math.PI*2); ctx.stroke();
+      }
     }
   });
 
@@ -392,9 +404,6 @@
       drawBigText(ctx, 'CLICK WHERE IT WAS', w/2, 50, 14, '#00ffe0');
       if (performance.now() < g.state.popUntil){
         C.drawEmoji(ctx, '👀', g.state.popX, g.state.popY, 70);
-      } else {
-        drawBigText(ctx, '?', g.state.popX, g.state.popY, 60, '#333');
-        drawBigText(ctx, 'GONE!', w/2, g.h - 80, 20, '#ff4081');
       }
     }
   });
