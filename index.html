@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>MICROBLOCKIES</title>
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<meta name="theme-color" content="#ff2e9a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MICROBLOCKIES">
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="crt"></div>
+
+  <div id="hud">
+    <div class="hud-col left">
+      <div class="label">SCORE</div>
+      <div id="score">0</div>
+    </div>
+    <div class="hud-col center">
+      <div class="label">LVL</div>
+      <div id="level">1</div>
+    </div>
+    <div class="hud-col right">
+      <div class="label">LIVES</div>
+      <div id="lives"></div>
+    </div>
+  </div>
+
+  <div id="stage">
+    <canvas id="canvas" width="480" height="560"></canvas>
+
+    <div id="prompt-overlay" class="hidden">
+      <div class="prompt-text" id="prompt-text">CLICK!</div>
+    </div>
+
+    <div id="result-overlay" class="hidden">
+      <div class="result-text" id="result-text">NICE!</div>
+    </div>
+
+    <div id="timer-bar"><div id="timer-fill"></div></div>
+  </div>
+
+  <div id="menu" class="overlay">
+    <h1>MICRO<br>BLOCKIES</h1>
+    <p class="tag" id="menu-tag">100+ MICROGAMES &middot; 2 LIVES &middot; HOW FAR CAN YOU GO?</p>
+    <button id="start-btn">START!</button>
+    <div class="controls" id="controls-row">
+      <span>CLICK</span>
+      <span>TYPE</span>
+      <span>DODGE</span>
+      <span>SURVIVE</span>
+    </div>
+    <div class="toggle-row">
+      <label><input type="checkbox" id="sound-toggle" checked> SOUND</label>
+      <label><input type="checkbox" id="mobile-toggle"> MOBILE ONLY</label>
+    </div>
+  </div>
+
+  <div id="gameover" class="overlay hidden">
+    <h1>GAME<br>OVER</h1>
+    <div class="final">
+      <div class="label">FINAL SCORE</div>
+      <div id="final-score">0</div>
+    </div>
+    <div class="final">
+      <div class="label">BEST</div>
+      <div id="best-score">0</div>
+    </div>
+    <button id="retry-btn">AGAIN!</button>
+  </div>
+</div>
+
+<script src="js/monblockies.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/games/keyboard.js"></script>
+<script src="js/games/click.js"></script>
+<script src="js/games/timing.js"></script>
+<script src="js/games/movement.js"></script>
+<script src="js/games/logic.js"></script>
+<script src="js/games/misc.js"></script>
+<script src="js/games/physics.js"></script>
+<script src="js/games/puzzle.js"></script>
+<script src="js/games/rhythm.js"></script>
+<script src="js/games/click2.js"></script>
+<script src="js/games/tricks.js"></script>
+<script src="js/games/silly.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
